@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>腾讯青云NeurIPS晚宴邀请</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding-bottom: 80px; /* 留出按钮空间 */
+        }
+        img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+        }
+        .btn {
+            background-color: #0052D9; /* 腾讯蓝 */
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,82,217,0.3);
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 微信遮罩层样式 */
+        #weixin-tip {
+            display: none; /* 默认隐藏 */
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            filter: alpha(opacity=80);
+            height: 100%;
+            width: 100%;
+            z-index: 9999;
+        }
+        #weixin-tip p {
+            text-align: center;
+            margin-top: 10%;
+            padding: 0 5%;
+        }
+        /* 用CSS画一个简单的指向右上角的箭头 */
+        .arrow-icon {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            width: 0; 
+            height: 0; 
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 20px solid #fff;
+            transform: rotate(45deg);
+        }
+        .text-content {
+            color: #fff;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-top: 60px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 微信引导遮罩 -->
+    <div id="weixin-tip">
+        <div class="arrow-icon"></div>
+        <div class="text-content">
+            <p>由于微信限制，日历文件无法下载<br><br>请点击右上角 <strong>...</strong><br>选择 <strong>在浏览器打开</strong> (Open in Browser)</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 图片名已更新为 poster.jpg -->
+        <img src="poster.jpg" alt="腾讯青云NeurIPS晚宴邀请函">
+    </div>
+
+    <div class="footer">
+        <button class="btn" onclick="downloadICS()">📅 添加到日历</button>
+    </div>
+
+    <script>
+        // 1. 微信环境检测逻辑
+        function isWeixin() {
+            var ua = navigator.userAgent.toLowerCase();
+            if (ua.match(/MicroMessenger/i) == "micromessenger") {
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+        // 页面加载时执行检测
+        window.onload = function() {
+            if (isWeixin()) {
+                // 如果是微信，显示遮罩层
+                document.getElementById('weixin-tip').style.display = 'block';
+                // 隐藏底部的按钮防止误触
+                document.querySelector('.footer').style.display = 'none';
+            }
+        }
+
+        // 2. 日历下载逻辑
+        function downloadICS() {
+            // PST时间: 2025/12/6 17:30 - 21:30
+            // 转换为UTC: 2025/12/7 01:30 - 05:30
+            const event = {
+                title: '腾讯青云NeurIPS晚宴',
+                start: '20251207T013000Z', 
+                end:   '20251207T053000Z', 
+                location: 'Malibu Farm',
+                description: '腾讯青云NeurIPS晚宴\n时间：12月6日 17:30-21:30 PST'
+            };
+
+            const icsContent = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tencent Qingyun//NeurIPS Dinner//CN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+SUMMARY:${event.title}
+DTSTART:${event.start}
+DTEND:${event.end}
+LOCATION:${event.location}
+DESCRIPTION:${event.description}
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+TRIGGER:-PT30M
+DESCRIPTION:Reminder
+ACTION:DISPLAY
+END:VALARM
+END:VEVENT
+END:VCALENDAR`;
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', 'NeurIPS_Dinner.ics');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
