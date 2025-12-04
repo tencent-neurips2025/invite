@@ -15,12 +15,76 @@
             align-items: center;
             min-height: 100vh;
         }
+
+        /* 微信遮罩层 - 初始隐藏，通过JS立刻控制 */
+        #weixin-tip {
+            display: none; 
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            background: rgba(0,0,0,0.9); /* 更深的黑色背景 */
+            z-index: 99999;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+        
+        .tip-content {
+            position: absolute;
+            top: 50px;
+            right: 30px;
+            text-align: right;
+            color: #fff;
+        }
+
+        /* 蓝色动态箭头 */
+        .arrow-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+            margin-right: 10px;
+        }
+        
+        .arrow-icon {
+            width: 0; 
+            height: 0; 
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 30px solid #0052D9; /* 腾讯蓝 */
+            transform: rotate(45deg);
+            animation: floatArrow 1.5s infinite ease-in-out;
+        }
+
+        /* 箭头上下浮动动画 */
+        @keyframes floatArrow {
+            0%, 100% { transform: translate(0, 0) rotate(45deg); }
+            50% { transform: translate(10px, -10px) rotate(45deg); }
+        }
+
+        .text-main {
+            font-size: 18px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        
+        .text-sub {
+            font-size: 14px;
+            color: #ccc;
+            margin-top: 15px;
+            border-top: 1px solid #555;
+            padding-top: 10px;
+        }
+
+        /* 主体内容 */
         .container {
             width: 100%;
             max-width: 600px;
             background-color: #fff;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            padding-bottom: 80px; /* 留出按钮空间 */
+            padding-bottom: 80px;
         }
         img {
             width: 100%;
@@ -40,7 +104,7 @@
             z-index: 100;
         }
         .btn {
-            background-color: #0052D9; /* 腾讯蓝 */
+            background-color: #0052D9;
             color: white;
             border: none;
             padding: 12px 30px;
@@ -52,61 +116,44 @@
             text-decoration: none;
             display: inline-block;
         }
-        .btn:active {
-            transform: scale(0.98);
-        }
-
-        /* 微信遮罩层样式 */
-        #weixin-tip {
-            display: none; /* 默认隐藏 */
-            position: fixed;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.85);
-            filter: alpha(opacity=80);
-            height: 100%;
-            width: 100%;
-            z-index: 9999;
-        }
-        #weixin-tip p {
-            text-align: center;
-            margin-top: 10%;
-            padding: 0 5%;
-        }
-        /* 用CSS画一个简单的指向右上角的箭头 */
-        .arrow-icon {
-            position: absolute;
-            top: 20px;
-            right: 30px;
-            width: 0; 
-            height: 0; 
-            border-left: 10px solid transparent;
-            border-right: 10px solid transparent;
-            border-bottom: 20px solid #fff;
-            transform: rotate(45deg);
-        }
-        .text-content {
-            color: #fff;
-            font-size: 18px;
-            line-height: 1.6;
-            margin-top: 60px;
-            font-weight: bold;
-        }
     </style>
+    <!-- 关键：把检测脚本放在Head里，页面渲染前就执行 -->
+    <script>
+        function isWeixin() {
+            var ua = navigator.userAgent.toLowerCase();
+            return ua.indexOf('micromessenger') !== -1;
+        }
+    </script>
 </head>
 <body>
 
     <!-- 微信引导遮罩 -->
     <div id="weixin-tip">
-        <div class="arrow-icon"></div>
-        <div class="text-content">
-            <p>由于微信限制，日历文件无法下载<br><br>请点击右上角 <strong>...</strong><br>选择 <strong>在浏览器打开</strong> (Open in Browser)</p>
+        <div class="tip-content">
+            <div class="arrow-container">
+                <div class="arrow-icon"></div>
+            </div>
+            <div class="text-main">
+                请点击右上角 <strong>...</strong><br>
+                选择“在浏览器打开”<br>
+                <span style="font-size: 14px; font-weight: normal;">(Open in Browser)</span>
+            </div>
+            <div class="text-sub">
+                为防止页面丢失<br>请跳转至浏览器查看邀请函
+            </div>
         </div>
     </div>
 
+    <!-- 立即执行显示逻辑，消除白屏 -->
+    <script>
+        if (isWeixin()) {
+            document.getElementById('weixin-tip').style.display = 'block';
+            // 可以在这里停止加载后续图片以节省流量，但在这种场景下保持加载也无妨
+        }
+    </script>
+
     <div class="container">
-        <!-- 图片名已更新为 poster.jpg -->
+        <!-- 海报图片 -->
         <img src="poster.jpg" alt="腾讯青云NeurIPS晚宴邀请函">
     </div>
 
@@ -115,27 +162,7 @@
     </div>
 
     <script>
-        // 1. 微信环境检测逻辑
-        function isWeixin() {
-            var ua = navigator.userAgent.toLowerCase();
-            if (ua.match(/MicroMessenger/i) == "micromessenger") {
-                return true;
-            } else {
-                return false;
-            }
-        }
-
-        // 页面加载时执行检测
-        window.onload = function() {
-            if (isWeixin()) {
-                // 如果是微信，显示遮罩层
-                document.getElementById('weixin-tip').style.display = 'block';
-                // 隐藏底部的按钮防止误触
-                document.querySelector('.footer').style.display = 'none';
-            }
-        }
-
-        // 2. 日历下载逻辑
+        // 日历下载逻辑
         function downloadICS() {
             // PST时间: 2025/12/6 17:30 - 21:30
             // 转换为UTC: 2025/12/7 01:30 - 05:30
